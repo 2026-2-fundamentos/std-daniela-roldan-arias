@@ -1,3 +1,9 @@
+from pathlib import Path
+import json
+import re
+import pandas as pd
+
+
 def main():
     """
     Antes de limpiar o analizar un conjunto de datos, un analista debe
@@ -48,4 +54,55 @@ def main():
         }
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    # Se mantienen las celdas como texto: aquí interesa reportar la suciedad, no corregirla.
+    data = pd.read_csv(
+        activity / "data/ventas.csv.gz",
+        dtype=str,
+        keep_default_na=False,
+        encoding="utf-8-sig",
+    )
+    data.columns = [
+        re.sub(r"\s+", "_", name.replace("\ufeff", "").strip().lower())
+        for name in data.columns
+    ]
+    required = {
+        "supplier_id",
+        "supplier",
+        "country",
+        "city",
+        "purchase_date",
+        "amount",
+        "discount",
+        "weight",
+        "units",
+        "unit_price",
+        "contact_email",
+    }
+    missing = data.apply(lambda column: column.isin(["", "N/A"]))
+    units = pd.to_numeric(data["units"], errors="coerce")
+    invalid_units = units.notna() & (units.le(0) | units.mod(1).ne(0))
+    report = {
+        "row_count": len(data),
+        "column_count": len(data.columns),
+        "missing_required_columns": sorted(required - set(data.columns)),
+        "unexpected_columns": sorted(set(data.columns) - required),
+        "duplicate_row_count": int(data.duplicated().sum()),
+        "duplicate_supplier_id_row_count": int(
+            data["supplier_id"].duplicated(keep=False).sum()
+        ),
+        "missing_value_count_by_column": {
+            name: int(count) for name, count in missing.sum().items()
+        },
+        "invalid_email_count": int(
+            (~data["contact_email"].str.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+")).sum()
+        ),
+        "invalid_unit_count": int(invalid_units.sum()),
+        "country_values": sorted(data["country"].unique().tolist()),
+    }
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    (submission / "data_quality_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return report

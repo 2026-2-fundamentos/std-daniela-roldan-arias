@@ -1,3 +1,8 @@
+from pathlib import Path
+import json
+import pandas as pd
+
+
 def pregunta_01():
     """
     Una aseguradora quiere publicar datos de sus afiliados para que un grupo
@@ -80,4 +85,76 @@ def pregunta_01():
         }
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    raw = pd.read_csv(activity / "data/insurance.csv.gz")
+    original_columns = ["age", "sex", "bmi", "children", "region"]
+    original_sizes = raw.groupby(original_columns).size()
+    data = raw.copy()
+    data["age_group"] = pd.cut(
+        data["age"],
+        bins=[18, 30, 40, 50, 65],
+        right=False,
+        labels=["18-29", "30-39", "40-49", "50-64"],
+    )
+    data["bmi_group"] = pd.cut(
+        data["bmi"],
+        bins=[float("-inf"), 18.5, 25, 30, float("inf")],
+        right=False,
+        labels=["bajo peso", "normal", "sobrepeso", "obesidad"],
+    )
+    data["children_group"] = pd.cut(
+        data["children"],
+        bins=[0, 1, 3, float("inf")],
+        right=False,
+        labels=["0", "1-2", "3+"],
+    )
+    schemes = {
+        "with_children": ["age_group", "sex", "bmi_group", "children_group", "region"],
+        "without_children": ["age_group", "sex", "bmi_group", "region"],
+    }
+    report = {
+        "original_k": int(original_sizes.min()),
+        "original_unique_records": int(original_sizes.eq(1).sum()),
+        "schemes": {},
+    }
+    published_tables = {}
+    for name, columns in schemes.items():
+        groups = data.groupby(columns, observed=True)
+        sizes = groups.size()
+        # Transform mantiene el orden original al decidir qué filas se pueden publicar.
+        keep = groups["smoker"].transform("size").ge(5)
+        published = data.loc[keep, columns + ["smoker", "charges"]].copy()
+        published_groups = published.groupby(columns, observed=True)
+        published_sizes = published_groups.size()
+        homogeneous = published_groups["smoker"].nunique().eq(1)
+        report["schemes"][name] = {
+            "quasi_identifiers": columns,
+            "equivalence_classes": int(len(sizes)),
+            "k_before_suppression": int(sizes.min()),
+            "suppressed_records": int((~keep).sum()),
+            "published_records": len(published),
+            "published_classes": len(published_sizes),
+            "classes_without_smoker_diversity": int(homogeneous.sum()),
+            "records_without_smoker_diversity": int(published_sizes[homogeneous].sum()),
+        }
+        published_tables[name] = published
+    selected = min(
+        schemes, key=lambda name: report["schemes"][name]["suppressed_records"]
+    )
+    published = published_tables[selected]
+    report.update(
+        {
+            "selected_scheme": selected,
+            "mean_charges_original": float(raw["charges"].mean()),
+            "mean_charges_published": float(published["charges"].mean()),
+            "smoker_rate_original": float(raw["smoker"].eq("yes").mean()),
+            "smoker_rate_published": float(published["smoker"].eq("yes").mean()),
+        }
+    )
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    (submission / "privacy_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    published.to_csv(submission / "insurance_published.csv", index=False)
+    return report

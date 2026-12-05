@@ -26,3 +26,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- El promedio solo usa las filas que superan el límite de c13.
+SELECT K0, AVG(c12) FROM tbl1 WHERE c13 > 400 GROUP BY K0 ORDER BY K0;

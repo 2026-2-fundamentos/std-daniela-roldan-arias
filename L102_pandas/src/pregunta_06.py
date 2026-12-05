@@ -1,3 +1,7 @@
+# Normalizamos las letras antes de eliminar repetidas y ordenar.
+from ._data import read_table
+
+
 def pregunta_06():
     """
     Usando `data/tbl1.tsv`, obtenga los valores distintos de la columna `c4`,
@@ -9,4 +13,4 @@ def pregunta_06():
         ["A", "B", "C", "D", "E", "F", "G"]
     """
 
-    raise NotImplementedError
+    return sorted(read_table("tbl1.tsv")["c4"].str.upper().unique().tolist())

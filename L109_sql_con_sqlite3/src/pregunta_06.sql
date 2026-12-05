@@ -27,3 +27,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Filtramos la letra antes de ordenar por fecha.
+SELECT * FROM tbl1 WHERE K0 = 'A' ORDER BY c14;

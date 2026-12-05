@@ -26,3 +26,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Las fechas ISO se pueden ordenar directamente como texto.
+SELECT * FROM tbl1 ORDER BY c14 LIMIT 5;

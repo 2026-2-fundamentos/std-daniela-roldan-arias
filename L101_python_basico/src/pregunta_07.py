@@ -1,3 +1,8 @@
+# Aquí se conservan las letras repetidas, tal como aparecen en los datos.
+from collections import defaultdict
+from ._data import read_rows
+
+
 def pregunta_07():
     """
     Para cada valor distinto de la segunda columna (`value`), construya la
@@ -11,4 +16,8 @@ def pregunta_07():
         [(0, ["C"]), (1, ["E", "B", "E"]), (2, ["A", "E"]), ...]
     """
 
-    raise NotImplementedError
+    letters = defaultdict(list)
+    # Append conserva tanto las repeticiones como el orden del archivo.
+    for row in read_rows():
+        letters[int(row["value"])].append(row["letter"])
+    return sorted(letters.items())

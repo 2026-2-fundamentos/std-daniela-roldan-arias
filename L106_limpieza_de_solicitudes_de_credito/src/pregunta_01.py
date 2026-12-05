@@ -1,3 +1,7 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_01():
     """
     El archivo `data/solicitudes_de_credito.csv.gz` contiene las solicitudes de
@@ -34,4 +38,54 @@ def pregunta_01():
         ...
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    data = pd.read_csv(activity / "data/solicitudes_de_credito.csv.gz", sep=";")
+    columns = [
+        "sexo",
+        "tipo_de_emprendimiento",
+        "idea_negocio",
+        "barrio",
+        "estrato",
+        "comuna_ciudadano",
+        "fecha_de_beneficio",
+        "monto_del_credito",
+        "línea_credito",
+    ]
+    data = data[columns].copy()
+    for column in [
+        "sexo",
+        "tipo_de_emprendimiento",
+        "idea_negocio",
+        "barrio",
+        "línea_credito",
+    ]:
+        data[column] = (
+            data[column]
+            .str.lower()
+            .str.replace(r"[-_]", " ", regex=True)
+            .str.replace(r"\s+", " ", regex=True)
+            .str.strip()
+        )
+    # Las fechas llegan en tres formatos; cada intento completa solo las que faltan.
+    date_text = data["fecha_de_beneficio"]
+    dates = pd.to_datetime(date_text, format="%d/%m/%Y", errors="coerce")
+    for date_format in ["%Y-%m-%d", "%Y/%m/%d"]:
+        dates = dates.fillna(
+            pd.to_datetime(date_text, format=date_format, errors="coerce")
+        )
+    data["fecha_de_beneficio"] = dates.dt.strftime("%Y-%m-%d")
+    amount = data["monto_del_credito"].astype(str).str.replace(r"[$ ,]", "", regex=True)
+    data["monto_del_credito"] = pd.to_numeric(amount, errors="coerce")
+    data["estrato"] = pd.to_numeric(data["estrato"], errors="coerce")
+    # La comuna puede estar vacía; los demás campos sí son necesarios para conservar una fila.
+    data = data.dropna(
+        subset=[column for column in columns if column != "comuna_ciudadano"]
+    )
+    data[["estrato", "monto_del_credito"]] = data[
+        ["estrato", "monto_del_credito"]
+    ].astype(int)
+    data = data.drop_duplicates().reset_index(drop=True)
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    data.to_csv(submission / "solicitudes_de_credito.csv", sep=";", index=False)
+    return data

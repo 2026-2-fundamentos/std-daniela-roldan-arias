@@ -1,3 +1,8 @@
+# Reunimos los valores de cada letra para obtener ambos extremos.
+from collections import defaultdict
+from ._data import read_rows
+
+
 def pregunta_05():
     """
     Para cada letra de la primera columna (`letter`), encuentre el valor
@@ -9,4 +14,9 @@ def pregunta_05():
         [("A", 9, 2), ("B", 9, 1), ...]
     """
 
-    raise NotImplementedError
+    values = defaultdict(list)
+    for row in read_rows():
+        values[row["letter"]].append(int(row["value"]))
+    return [
+        (letter, max(group), min(group)) for letter, group in sorted(values.items())
+    ]

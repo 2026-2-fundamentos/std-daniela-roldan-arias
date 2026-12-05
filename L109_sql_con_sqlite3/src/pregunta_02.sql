@@ -21,3 +21,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Contamos filas, sin depender de una columna que pudiera tener nulos.
+SELECT COUNT(*) FROM tbl1;

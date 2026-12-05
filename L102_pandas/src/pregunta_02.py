@@ -1,3 +1,7 @@
+# La cantidad se toma de las columnas que realmente trae el archivo.
+from ._data import read_table
+
+
 def pregunta_02():
     """
     ¿Cuántas columnas tiene la tabla `data/tbl0.tsv`? Retorne la cantidad
@@ -8,4 +12,4 @@ def pregunta_02():
         4
     """
 
-    raise NotImplementedError
+    return int(read_table("tbl0.tsv").shape[1])

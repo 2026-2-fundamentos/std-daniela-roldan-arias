@@ -1,3 +1,8 @@
+# Contamos las claves de las métricas, sin usar sus valores numéricos.
+from collections import Counter
+from ._data import read_rows
+
+
 def pregunta_09():
     """
     Cuente cuántas veces aparece cada clave en la quinta columna (`metrics`)
@@ -9,4 +14,7 @@ def pregunta_09():
         {"aaa": 13, "bbb": 16, "ccc": 23, ...}
     """
 
-    raise NotImplementedError
+    counts = Counter(
+        pair.split(":")[0] for row in read_rows() for pair in row["metrics"].split(",")
+    )
+    return dict(sorted(counts.items()))

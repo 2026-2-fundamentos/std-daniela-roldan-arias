@@ -1,3 +1,6 @@
+from pathlib import Path
+import numpy as np
+
 import pandas as pd
 
 
@@ -50,4 +53,95 @@ def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ...
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    data = pd.read_csv(
+        activity / "data/superstore_orders.csv.gz",
+        sep=";",
+        decimal=",",
+        encoding="utf-8-sig",
+    )
+    data["loss_line"] = data["Profit"].lt(0)
+    # Solo las líneas negativas aportan a la pérdida, expresada como un valor positivo.
+    data["lost_profit"] = -data["Profit"].clip(upper=0)
+    bands = ["0%", "1%-5%", "6%-10%", "más de 10%"]
+    data["discount_band"] = np.select(
+        [data["Discount"].eq(0), data["Discount"].le(0.05), data["Discount"].le(0.10)],
+        bands[:3],
+        default=bands[3],
+    )
+    sales = data["Sales"].sum()
+    profit = data["Profit"].sum()
+    summary = pd.DataFrame(
+        [
+            {
+                "lines": len(data),
+                "orders": data["Order ID"].nunique(),
+                "sales": sales,
+                "profit": profit,
+                "profit_margin": profit / sales,
+                "loss_lines": int(data["loss_line"].sum()),
+                "loss_line_rate": data["loss_line"].mean(),
+                "lost_profit": data["lost_profit"].sum(),
+            }
+        ]
+    )
+    discounts = (
+        data.groupby("discount_band")
+        .agg(
+            lines=("Sales", "size"),
+            sales=("Sales", "sum"),
+            profit=("Profit", "sum"),
+            loss_line_rate=("loss_line", "mean"),
+            lost_profit=("lost_profit", "sum"),
+        )
+        .reindex(bands)
+        .reset_index()
+    )
+    discounts["profit_margin"] = discounts["profit"] / discounts["sales"]
+    discounts = discounts[
+        [
+            "discount_band",
+            "lines",
+            "sales",
+            "profit",
+            "profit_margin",
+            "loss_line_rate",
+            "lost_profit",
+        ]
+    ]
+    segments = (
+        data.groupby(["Customer Segment", "Product Category"])
+        .agg(
+            lines=("Sales", "size"),
+            sales=("Sales", "sum"),
+            profit=("Profit", "sum"),
+            lost_profit=("lost_profit", "sum"),
+        )
+        .reset_index()
+    )
+    segments["profit_margin"] = segments["profit"] / segments["sales"]
+    priority = (
+        segments.loc[segments["lines"].ge(100)]
+        .sort_values("lost_profit", ascending=False)
+        .head(5)
+    )
+    priority = priority[
+        [
+            "Customer Segment",
+            "Product Category",
+            "lines",
+            "sales",
+            "profit",
+            "profit_margin",
+            "lost_profit",
+        ]
+    ].reset_index(drop=True)
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    for table, filename in [
+        (summary, "profitability_summary.csv"),
+        (discounts, "discount_summary.csv"),
+        (priority, "priority_segments.csv"),
+    ]:
+        table.to_csv(submission / filename, index=False)
+    return summary, discounts, priority

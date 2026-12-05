@@ -1,3 +1,7 @@
+# La columna original se conserva y la suma se agrega al final.
+from ._data import read_table
+
+
 def pregunta_08():
     """
     Retorne la tabla `data/tbl0.tsv` completa con una columna adicional
@@ -12,4 +16,5 @@ def pregunta_08():
         ...
     """
 
-    raise NotImplementedError
+    table = read_table("tbl0.tsv")
+    return table.assign(suma=table["c0"] + table["c2"])

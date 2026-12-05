@@ -25,3 +25,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Incluimos también los registros cuyo valor es exactamente 300.
+SELECT * FROM tbl0 WHERE c02 >= 300;

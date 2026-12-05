@@ -1,3 +1,6 @@
+from pathlib import Path
+import numpy as np
+
 import pandas as pd
 
 
@@ -61,4 +64,69 @@ def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ...
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    frames = []
+    for channel in ["letter", "web"]:
+        frame = pd.read_csv(
+            activity / "data" / f"historical_requests_{channel}.csv.gz"
+        ).drop_duplicates()
+        frame["channel"] = channel
+        frames.append(frame)
+    data = pd.concat(frames, ignore_index=True)
+    data["in_date"] = pd.to_datetime(data["in_date"], format="%Y-%m-%d")
+    data["out_date"] = pd.to_datetime(data["out_date"], format="%Y-%m-%d")
+    data["answered"] = data["out_date"].notna()
+    data["pending"] = ~data["answered"]
+    data["calendar_days"] = (data["out_date"] - data["in_date"]).dt.days
+    data["business_days"] = np.nan
+    answered = data["answered"]
+    # Se excluye la entrada y se incluye la respuesta: contamos desde entrada+1 hasta salida+1.
+    starts = (data.loc[answered, "in_date"] + pd.Timedelta(days=1)).to_numpy(
+        dtype="datetime64[D]"
+    )
+    ends = (data.loc[answered, "out_date"] + pd.Timedelta(days=1)).to_numpy(
+        dtype="datetime64[D]"
+    )
+    data.loc[answered, "business_days"] = np.busday_count(starts, ends)
+    data["on_time"] = data["answered"] & data["business_days"].le(15)
+    data["year"] = data["in_date"].dt.year
+    channels = data.groupby("channel", as_index=False).agg(
+        requests=("answered", "size"),
+        answered=("answered", "sum"),
+        pending=("pending", "sum"),
+        median_business_days=("business_days", "median"),
+        on_time_rate=("on_time", "mean"),
+    )
+    yearly = data.groupby(["year", "channel"], as_index=False).agg(
+        requests=("answered", "size"),
+        pending=("pending", "sum"),
+        on_time_rate=("on_time", "mean"),
+    )
+    weekdays = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ]
+    days = (
+        data.groupby("day_name")
+        .agg(
+            requests=("answered", "size"),
+            median_calendar_days=("calendar_days", "median"),
+            median_business_days=("business_days", "median"),
+        )
+        .reindex(weekdays)
+        .reset_index()
+    )
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    for table, filename in [
+        (channels, "channel_summary.csv"),
+        (yearly, "yearly_summary.csv"),
+        (days, "entry_day_summary.csv"),
+    ]:
+        table.to_csv(submission / filename, index=False)
+    return channels, yearly, days

@@ -21,3 +21,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Sumamos los importes de todos los registros.
+SELECT SUM(c12) FROM tbl1;

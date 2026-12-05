@@ -25,3 +25,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Extraemos el año de cada fecha y agrupamos antes de promediar.
+SELECT CAST(STRFTIME('%Y', c23) AS INTEGER) AS year, AVG(c21) FROM tbl2 GROUP BY year ORDER BY year;

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 
@@ -43,4 +45,63 @@ def clean_campaign_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ...
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    # Pandas lee los gzip directamente, sin dejar archivos intermedios.
+    data = pd.concat(
+        [
+            pd.read_csv(path)
+            for path in sorted(
+                (activity / "data").glob("bank-marketing-campaing-*.csv.gz")
+            )
+        ],
+        ignore_index=True,
+    )
+    data = data.sort_values("client_id").reset_index(drop=True)
+    client = data[
+        [
+            "client_id",
+            "age",
+            "job",
+            "marital",
+            "education",
+            "credit_default",
+            "mortgage",
+        ]
+    ].copy()
+    client["job"] = (
+        client["job"]
+        .str.replace(".", "", regex=False)
+        .str.replace("-", "_", regex=False)
+    )
+    client["education"] = (
+        client["education"].str.replace(".", "_", regex=False).replace("unknown", pd.NA)
+    )
+    for column in ["credit_default", "mortgage"]:
+        client[column] = client[column].eq("yes").astype(int)
+    campaign = data[
+        [
+            "client_id",
+            "number_contacts",
+            "contact_duration",
+            "previous_campaign_contacts",
+            "previous_outcome",
+            "campaign_outcome",
+        ]
+    ].copy()
+    campaign["previous_outcome"] = (
+        campaign["previous_outcome"].eq("success").astype(int)
+    )
+    campaign["campaign_outcome"] = campaign["campaign_outcome"].eq("yes").astype(int)
+    campaign["last_contact_date"] = pd.to_datetime(
+        "2022-" + data["month"] + "-" + data["day"].astype(str), format="%Y-%b-%d"
+    ).dt.strftime("%Y-%m-%d")
+    economics = data[["client_id", "cons_price_idx", "euribor_three_months"]].copy()
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    for table, filename in [
+        (client, "client.csv"),
+        (campaign, "campaign.csv"),
+        (economics, "economics.csv"),
+    ]:
+        table.to_csv(submission / filename, index=False)
+    return client, campaign, economics

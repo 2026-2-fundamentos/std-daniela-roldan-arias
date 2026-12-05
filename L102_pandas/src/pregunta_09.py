@@ -1,3 +1,7 @@
+# Se conserva el año como texto, que es el formato pedido.
+from ._data import read_table
+
+
 def pregunta_09():
     """
     Retorne la tabla `data/tbl0.tsv` completa con una columna adicional
@@ -13,4 +17,5 @@ def pregunta_09():
         ...
     """
 
-    raise NotImplementedError
+    table = read_table("tbl0.tsv")
+    return table.assign(year=table["c3"].str[:4])

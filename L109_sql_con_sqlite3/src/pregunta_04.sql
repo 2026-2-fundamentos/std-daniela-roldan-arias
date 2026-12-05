@@ -24,3 +24,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- Comparamos la inicial del texto con la clave de esa misma fila.
+SELECT K0, c16 FROM tbl1 WHERE SUBSTR(c16, 1, 1) = K0;

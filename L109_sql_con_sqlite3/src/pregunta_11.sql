@@ -22,3 +22,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- El filtro de año se aplica antes de contar.
+SELECT CAST(STRFTIME('%Y', c14) AS INTEGER) AS year, COUNT(*) FROM tbl1 WHERE STRFTIME('%Y', c14) = '2018' GROUP BY year;

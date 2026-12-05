@@ -1,3 +1,7 @@
+# El máximo se calcula por categoría, no sobre toda la tabla.
+from ._data import read_table
+
+
 def pregunta_05():
     """
     Usando `data/tbl0.tsv`, encuentre el valor máximo de la columna `c2` para
@@ -13,4 +17,4 @@ def pregunta_05():
         ...
     """
 
-    raise NotImplementedError
+    return read_table("tbl0.tsv").groupby("c1")["c2"].max()

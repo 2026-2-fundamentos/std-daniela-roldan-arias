@@ -1,3 +1,7 @@
+# La lectura y la suma se hacen sobre el archivo, sin guardar resultados calculados a mano.
+from ._data import read_rows
+
+
 def pregunta_01():
     """
     Calcule la suma de los valores de la segunda columna (`value`) del
@@ -8,4 +12,4 @@ def pregunta_01():
         214
     """
 
-    raise NotImplementedError
+    return sum(int(row["value"]) for row in read_rows())

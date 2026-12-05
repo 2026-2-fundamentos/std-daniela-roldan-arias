@@ -1,3 +1,7 @@
+# La agrupación mantiene separadas las sumas de cada categoría.
+from ._data import read_table
+
+
 def pregunta_07():
     """
     Usando `data/tbl0.tsv`, sume los valores de la columna `c2` para cada
@@ -13,4 +17,4 @@ def pregunta_07():
         ...
     """
 
-    raise NotImplementedError
+    return read_table("tbl0.tsv").groupby("c1")["c2"].sum()

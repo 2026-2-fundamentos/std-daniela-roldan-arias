@@ -21,3 +21,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- El primer registro tras ordenar contiene el menor c21.
+SELECT * FROM tbl2 ORDER BY c21 LIMIT 1;

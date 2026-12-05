@@ -1,3 +1,8 @@
+from pathlib import Path
+import numpy as np
+from matplotlib.figure import Figure
+from matplotlib.ticker import PercentFormatter
+
 import pandas as pd
 
 
@@ -44,4 +49,67 @@ def build_cohort_analysis() -> pd.DataFrame:
         ...
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    data = pd.read_csv(activity / "data/sales.csv.gz")
+    order_month = pd.to_datetime(data["OrderDate"]).dt.to_period("M")
+    data["order_month"] = order_month
+    data["cohort_month"] = data.groupby("CustomerID")["order_month"].transform("min")
+    data["period_index"] = (
+        data["order_month"].astype("int64") - data["cohort_month"].astype("int64")
+    ).astype(int)
+    retention = (
+        data.groupby(["cohort_month", "period_index"])["CustomerID"]
+        .nunique()
+        .rename("active_customers")
+        .reset_index()
+    )
+    sizes = retention.loc[retention["period_index"].eq(0)].set_index("cohort_month")[
+        "active_customers"
+    ]
+    retention["cohort_size"] = retention["cohort_month"].map(sizes)
+    retention["retention_rate"] = (
+        retention["active_customers"] / retention["cohort_size"]
+    )
+    retention["cohort_month"] = retention["cohort_month"].astype(str)
+    retention = retention.sort_values(["cohort_month", "period_index"]).reset_index(
+        drop=True
+    )
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    retention.to_csv(submission / "cohort_retention.csv", index=False)
+    # Los meses que aún no se observan quedan como NaN, no como retención cero.
+    heatmap = retention.pivot(
+        index="cohort_month", columns="period_index", values="retention_rate"
+    )
+    figure = Figure(figsize=(10, 6))
+    axis = figure.subplots()
+    image = axis.imshow(
+        np.ma.masked_invalid(heatmap.to_numpy()),
+        cmap="Blues",
+        vmin=0,
+        vmax=1,
+        aspect="auto",
+    )
+    axis.set_xticks(range(len(heatmap.columns)), heatmap.columns)
+    axis.set_yticks(range(len(heatmap.index)), heatmap.index)
+    axis.set(
+        xlabel="Meses desde la primera compra",
+        ylabel="Cohorte",
+        title="Retención de clientes",
+    )
+    for row in range(len(heatmap)):
+        for column in range(len(heatmap.columns)):
+            value = heatmap.iloc[row, column]
+            if pd.notna(value):
+                axis.text(
+                    column,
+                    row,
+                    f"{value:.0%}",
+                    ha="center",
+                    va="center",
+                    color="white" if value > 0.5 else "black",
+                )
+    figure.colorbar(image, ax=axis, format=PercentFormatter(xmax=1))
+    figure.tight_layout()
+    figure.savefig(submission / "cohort_retention_heatmap.png", dpi=140)
+    return retention

@@ -1,3 +1,8 @@
+from pathlib import Path
+import re
+import pandas as pd
+
+
 def pregunta_01():
     """
     El archivo `data/clusters_report.txt` es un reporte de clústeres de
@@ -26,4 +31,32 @@ def pregunta_01():
         ...
     """
 
-    raise NotImplementedError
+    path = Path(__file__).resolve().parents[1] / "data/clusters_report.txt"
+    rows = []
+    current = None
+    # Una línea con número de clúster empieza un registro; las demás completan sus palabras.
+    pattern = re.compile(r"^\s*(\d+)\s+(\d+)\s+(\d+,\d+)\s*%\s*(.*)$")
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = pattern.match(line)
+        if match:
+            current = [
+                int(match[1]),
+                int(match[2]),
+                float(match[3].replace(",", ".")),
+                match[4],
+            ]
+            rows.append(current)
+        elif current is not None and line.strip():
+            current[3] += " " + line.strip()
+    for row in rows:
+        words = re.sub(r"\s+", " ", row[3]).strip().rstrip(".")
+        row[3] = ", ".join(word.strip() for word in words.split(","))
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "cluster",
+            "cantidad_de_palabras_clave",
+            "porcentaje_de_palabras_clave",
+            "principales_palabras_clave",
+        ],
+    )

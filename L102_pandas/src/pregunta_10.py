@@ -1,3 +1,7 @@
+# Los valores se ordenan como números antes de convertirlos a texto.
+from ._data import read_table
+
+
 def pregunta_10():
     """
     Usando `data/tbl0.tsv`, construya para cada categoría de la columna `c1`
@@ -15,4 +19,7 @@ def pregunta_10():
         ...
     """
 
-    raise NotImplementedError
+    table = read_table("tbl0.tsv")
+    return table.groupby("c1")[["c2"]].agg(
+        lambda values: ":".join(str(value) for value in sorted(values))
+    )

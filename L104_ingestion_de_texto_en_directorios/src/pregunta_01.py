@@ -1,3 +1,7 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_01():
     """
     Las frases de este laboratorio no están en una tabla, sino en miles de
@@ -26,4 +30,21 @@ def pregunta_01():
         ...
     """
 
-    raise NotImplementedError
+    activity = Path(__file__).resolve().parents[1]
+    submission = activity / "submission"
+    submission.mkdir(exist_ok=True)
+    for split in ("train", "test"):
+        records = []
+        # El orden de las carpetas y archivos hace reproducible la construcción del CSV.
+        for folder in sorted((activity / "data" / split).iterdir()):
+            if folder.is_dir():
+                for path in sorted(folder.glob("*.txt")):
+                    records.append(
+                        {
+                            "phrase": path.read_text(encoding="utf-8").strip(),
+                            "target": folder.name,
+                        }
+                    )
+        pd.DataFrame(records, columns=["phrase", "target"]).to_csv(
+            submission / f"{split}_dataset.csv", index=False
+        )

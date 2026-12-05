@@ -27,3 +27,6 @@
 --
 --  Escriba su consulta debajo de esta línea.
 --
+
+-- K1 relaciona cada registro principal con sus mediciones de tbl2.
+SELECT t1.K0, AVG(t2.c21) FROM tbl1 AS t1 JOIN tbl2 AS t2 ON t1.K1 = t2.K1 WHERE t1.c13 > 400 GROUP BY t1.K0 ORDER BY t1.K0;
