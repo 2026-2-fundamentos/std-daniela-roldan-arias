@@ -38,14 +38,6 @@ def main():
     submission = ACTIVITY_DIR / "submission"
     submission.mkdir(parents=True, exist_ok=True)
     cleaned.to_csv(submission / "ventas.csv", index=False)
-    # Conservar los valores sospechosos para revisión en vez de inventar correcciones.
-    issues = cleaned.loc[
-        (cleaned["unit_price"] < 0)
-        | cleaned["amount"].isna()
-        | cleaned["units"].isna()
-        | cleaned["contact_email"].isna()
-    ].copy()
-    issues.to_csv(submission / "review_required.csv", index=False)
     return cleaned
 
 

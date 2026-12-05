@@ -111,10 +111,6 @@ def main():
     )
     pd.DataFrame(comparison).to_csv(submission / "plan_comparison.csv", index=False)
     boundary.to_csv(submission / "decision_boundary.csv", index=False)
-    posterior_table = cells[["cell_id"]].copy()
-    posterior_table["prior_probability"] = prior
-    posterior_table["posterior_after_round_1"] = posterior_after_first
-    posterior_table.to_csv(submission / "posterior_probabilities.csv", index=False)
     figure = Figure(figsize=(12, 5))
     axes = figure.subplots(1, 2)
     for axis, values, selected, title in zip(

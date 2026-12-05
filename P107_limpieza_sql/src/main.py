@@ -47,15 +47,9 @@ def main():
         cleaned = pd.read_sql_query(
             "SELECT * FROM clean_sales ORDER BY rowid", connection
         )
-        issues = pd.read_sql_query(
-            """SELECT * FROM clean_sales WHERE unit_price < 0
-            OR amount IS NULL OR units IS NULL OR contact_email IS NULL""",
-            connection,
-        )
     submission = ACTIVITY_DIR / "submission"
     submission.mkdir(parents=True, exist_ok=True)
     cleaned.to_csv(submission / "ventas.csv", index=False)
-    issues.to_csv(submission / "review_required.csv", index=False)
     return cleaned
 
 

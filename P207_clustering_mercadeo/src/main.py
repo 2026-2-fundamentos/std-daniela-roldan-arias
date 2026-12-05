@@ -47,7 +47,6 @@ def main():
             "No candidate meets minimum cluster size; revise segmentation assumptions"
         )
     chosen = int(eligible.loc[eligible["silhouette"].idxmax(), "clusters"])
-    selection["selected"] = selection["clusters"].eq(chosen)
     segmented = raw.copy()
     segmented["record_id"] = np.arange(len(raw))
     segmented["cluster"] = models[chosen].labels_
@@ -90,7 +89,6 @@ def main():
         ].transform("sum")
         table.to_csv(submission / filename, index=False)
     pd.DataFrame(top).to_csv(submission / "top_interests.csv", index=False)
-    selection.to_csv(submission / "cluster_selection.csv", index=False)
     return sizes
 
 

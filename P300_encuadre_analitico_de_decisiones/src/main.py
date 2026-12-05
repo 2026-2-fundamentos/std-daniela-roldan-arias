@@ -62,7 +62,6 @@ def main():
     )
     submission = ACTIVITY_DIR / "submission"
     submission.mkdir(exist_ok=True)
-    assessment.to_csv(submission / "policy_assessment.csv", index=False)
     brief.to_csv(submission / "decision_brief.csv", index=False)
     contract.to_csv(submission / "policy_contract.csv", index=False)
     return assessment
