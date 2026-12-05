@@ -1,3 +1,4 @@
+import shutil
 import glob
 import os.path
 import string
@@ -116,3 +117,8 @@ with open(f"{OUTPUT_FOLDER}/_SUCCESS", "w", encoding="utf-8") as f:
 
 end_time = time.time()
 print(f"Tiempo de ejecución: {end_time - start_time:.2f} segundos")
+
+# Entregar los resultados además de conservar la salida temporal.
+SUBMISSION_FOLDER.mkdir(parents=True, exist_ok=True)
+for filename in ("part-00000", "_SUCCESS"):
+    shutil.copyfile(OUTPUT_FOLDER / filename, SUBMISSION_FOLDER / filename)
