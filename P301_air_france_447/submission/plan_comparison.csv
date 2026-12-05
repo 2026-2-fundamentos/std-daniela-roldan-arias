@@ -1,0 +1,4 @@
+strategy,first_round_detection,second_round_detection_conditional_on_failure,two_round_detection
+expected_detection,0.384,0.225974025974026,0.5232
+highest_prior,0.37600000000000006,0.18846153846153843,0.49360000000000004
+cell_order,0.184,0.05294117647058823,0.22719999999999999

@@ -1,0 +1,10 @@
+{
+  "rows": 405,
+  "columns": 7943,
+  "nonzero_entries": 35548,
+  "representation": "CSR integer term counts",
+  "row_order": "tokenized_abstracts.csv document_index",
+  "column_order": "vocabulary.csv term_index",
+  "stop_words": "sklearn English",
+  "normalization": "lowercase, Unicode accent stripping, alphabetic tokens of length >= 2; no stemming"
+}

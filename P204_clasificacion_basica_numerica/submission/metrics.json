@@ -1,0 +1,87 @@
+{
+  "random_state": 42,
+  "train_rows": 426,
+  "test_rows": 143,
+  "positive_class": "M",
+  "excluded_features": [
+    "id",
+    "diagnosis"
+  ],
+  "features": [
+    "radius_mean",
+    "texture_mean",
+    "perimeter_mean",
+    "area_mean",
+    "smoothness_mean",
+    "compactness_mean",
+    "concavity_mean",
+    "concave points_mean",
+    "symmetry_mean",
+    "fractal_dimension_mean",
+    "radius_se",
+    "texture_se",
+    "perimeter_se",
+    "area_se",
+    "smoothness_se",
+    "compactness_se",
+    "concavity_se",
+    "concave points_se",
+    "symmetry_se",
+    "fractal_dimension_se",
+    "radius_worst",
+    "texture_worst",
+    "perimeter_worst",
+    "area_worst",
+    "smoothness_worst",
+    "compactness_worst",
+    "concavity_worst",
+    "concave points_worst",
+    "symmetry_worst",
+    "fractal_dimension_worst"
+  ],
+  "comparison": [
+    {
+      "model": "base",
+      "cv_roc_auc": 0.9913527648159419,
+      "test_accuracy": 0.965034965034965,
+      "test_f1": 0.9514563106796117,
+      "test_roc_auc": 0.9962264150943396,
+      "selected_by_cv": false
+    },
+    {
+      "model": "flexible",
+      "cv_roc_auc": 0.9950146243321838,
+      "test_accuracy": 0.9790209790209791,
+      "test_f1": 0.970873786407767,
+      "test_roc_auc": 0.9960167714884696,
+      "selected_by_cv": true
+    }
+  ],
+  "details": {
+    "base": {
+      "confusion_matrix": [
+        [
+          89,
+          1
+        ],
+        [
+          4,
+          49
+        ]
+      ]
+    },
+    "flexible": {
+      "confusion_matrix": [
+        [
+          90,
+          0
+        ],
+        [
+          3,
+          50
+        ]
+      ]
+    }
+  },
+  "use": "Educational benchmark; not a clinical decision tool"
+}

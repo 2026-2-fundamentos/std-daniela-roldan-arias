@@ -1,0 +1,216 @@
+{
+  "schema": [
+    "factory_id",
+    "machine_id",
+    "daily_units_produced",
+    "factory_date"
+  ],
+  "primary_key": [
+    "factory_id",
+    "machine_id",
+    "factory_date"
+  ],
+  "files": {
+    "machine_throughput_export.csv": {
+      "valid": true,
+      "rows": 18350,
+      "checks": [
+        {
+          "check": "schema",
+          "passed": true
+        },
+        {
+          "check": "nonempty",
+          "passed": true
+        },
+        {
+          "check": "required_values",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "factory_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "machine_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "daily_units_produced_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "valid_iso_date",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "unique_factory_machine_date",
+          "passed": true,
+          "invalid_rows": 0
+        }
+      ],
+      "expected_valid": true,
+      "matches_expected": true
+    },
+    "invalid_schema.csv": {
+      "valid": false,
+      "rows": 2,
+      "checks": [
+        {
+          "check": "schema",
+          "passed": false,
+          "missing_columns": [
+            "factory_date"
+          ],
+          "unexpected_columns": []
+        }
+      ],
+      "expected_valid": false,
+      "matches_expected": true
+    },
+    "invalid_date.csv": {
+      "valid": false,
+      "rows": 2,
+      "checks": [
+        {
+          "check": "schema",
+          "passed": true
+        },
+        {
+          "check": "nonempty",
+          "passed": true
+        },
+        {
+          "check": "required_values",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "factory_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "machine_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "daily_units_produced_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "valid_iso_date",
+          "passed": false,
+          "invalid_rows": 1
+        },
+        {
+          "check": "unique_factory_machine_date",
+          "passed": true,
+          "invalid_rows": 0
+        }
+      ],
+      "expected_valid": false,
+      "matches_expected": true
+    },
+    "invalid_duplicate_key.csv": {
+      "valid": false,
+      "rows": 2,
+      "checks": [
+        {
+          "check": "schema",
+          "passed": true
+        },
+        {
+          "check": "nonempty",
+          "passed": true
+        },
+        {
+          "check": "required_values",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "factory_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "machine_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "daily_units_produced_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "valid_iso_date",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "unique_factory_machine_date",
+          "passed": false,
+          "invalid_rows": 2
+        }
+      ],
+      "expected_valid": false,
+      "matches_expected": true
+    },
+    "invalid_negative_production.csv": {
+      "valid": false,
+      "rows": 2,
+      "checks": [
+        {
+          "check": "schema",
+          "passed": true
+        },
+        {
+          "check": "nonempty",
+          "passed": true
+        },
+        {
+          "check": "required_values",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "factory_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "machine_id_integer_range",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "daily_units_produced_integer_range",
+          "passed": false,
+          "invalid_rows": 1
+        },
+        {
+          "check": "valid_iso_date",
+          "passed": true,
+          "invalid_rows": 0
+        },
+        {
+          "check": "unique_factory_machine_date",
+          "passed": true,
+          "invalid_rows": 0
+        }
+      ],
+      "expected_valid": false,
+      "matches_expected": true
+    }
+  },
+  "all_expectations_met": true
+}

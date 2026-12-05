@@ -1,0 +1,27 @@
+{
+  "policy_id": "P1",
+  "decision_owner": "Education planning team (proposed classroom role)",
+  "decision_cadence": "Before each allocation cohort",
+  "execution_mode": "Human-approved pedagogical simulation",
+  "objective": "Maximize sum of slots per grade times hypothetical value per grade",
+  "capacity_constraint": {
+    "maximum_slots": 40
+  },
+  "allocation": {
+    "grade_1": 8,
+    "grade_2": 24,
+    "grade_3": 8
+  },
+  "exposure_safeguard": {
+    "minimum_slots_per_grade": 8
+  },
+  "exception_rule": "Stop if capacity, integrality or minimum allocation constraints fail",
+  "review_trigger": "Recompute when values, capacity, minimum floors or evidence change",
+  "outcome_metric": [
+    "allocated_slots",
+    "expected_value",
+    "minimum_grade_allocation"
+  ],
+  "source_type": "derived_pedagogical_case",
+  "limitation": "El caso ilustra cómo evidencia y restricciones conforman una política, no permite inferir efectos reales de Project STAR."
+}

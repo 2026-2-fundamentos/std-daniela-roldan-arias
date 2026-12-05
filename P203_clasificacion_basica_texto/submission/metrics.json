@@ -1,0 +1,64 @@
+{
+  "random_state": 42,
+  "train_rows": 1694,
+  "test_rows": 565,
+  "vocabulary_size": 5548,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "accuracy": 0.9008849557522124,
+  "macro_f1": 0.8673264791808742,
+  "majority_baseline_accuracy": 0.6141592920353982,
+  "confusion_matrix": [
+    [
+      65,
+      1,
+      10
+    ],
+    [
+      8,
+      327,
+      12
+    ],
+    [
+      9,
+      16,
+      117
+    ]
+  ],
+  "classification_report": {
+    "negative": {
+      "precision": 0.7926829268292683,
+      "recall": 0.8552631578947368,
+      "f1-score": 0.8227848101265823,
+      "support": 76.0
+    },
+    "neutral": {
+      "precision": 0.9505813953488372,
+      "recall": 0.9423631123919308,
+      "f1-score": 0.9464544138929089,
+      "support": 347.0
+    },
+    "positive": {
+      "precision": 0.841726618705036,
+      "recall": 0.823943661971831,
+      "f1-score": 0.8327402135231317,
+      "support": 142.0
+    },
+    "accuracy": 0.9008849557522124,
+    "macro avg": {
+      "precision": 0.8616636469610471,
+      "recall": 0.8738566440861663,
+      "f1-score": 0.8673264791808742,
+      "support": 565.0
+    },
+    "weighted avg": {
+      "precision": 0.9019837636835151,
+      "recall": 0.9008849557522124,
+      "f1-score": 0.9012397124083971,
+      "support": 565.0
+    }
+  }
+}

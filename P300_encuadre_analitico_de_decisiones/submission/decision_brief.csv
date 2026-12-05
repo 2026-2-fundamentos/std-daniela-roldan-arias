@@ -1,0 +1,2 @@
+policy_id,policy,contacts,expected_conversion,contact_cost,net_value_per_conversion,high_contact_share,capacity_limit,max_high_contact_share,expected_conversions,expected_net_value,within_capacity,within_exposure,feasible,decision,value_gap_to_next_feasible,limitation
+P2,ampliar_a_probabilidad_media,1000,0.115,3,180,0.32,1000,0.35,115.0,17700.0,True,True,True,Pilot the highest expected net value policy within both constraints,60.0,Expected conversion is a scenario parameter; no causal uplift or uncertainty estimate is supplied
