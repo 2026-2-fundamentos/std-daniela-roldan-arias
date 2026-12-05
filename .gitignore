@@ -222,3 +222,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated activity working files; keep directory placeholders.
+/[PL][0-9][0-9][0-9]_*/temp/*
+!/[PL][0-9][0-9][0-9]_*/temp/.gitkeep
+
+# Local editor configuration.
+/.vscode/
